@@ -5,7 +5,7 @@
 @section('content')
     @php
         $updatedAt = 'October 23, 2026';   // policy badalne par ye date zaroor badlein
-        $contactEmail = null;              // TODO: launch se pehle support email yahan daalein
+        $contactEmail = 'support@taddabur.in';              // TODO: launch se pehle support email yahan daalein
     @endphp
 
     <section class="py-5">
