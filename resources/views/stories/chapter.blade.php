@@ -726,6 +726,136 @@
         [data-bs-theme="dark"] .icon-btn.on {
             color: var(--gold-light);
         }
+
+
+        /* ── Ayah slide-in panel ── */
+        .ayah-panel {
+            width: min(420px, 100vw);
+            background: var(--cream);
+            color: var(--ink);
+        }
+
+        .ayah-panel .offcanvas-header {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .ayah-panel-item+.ayah-panel-item {
+            border-top: 1px solid var(--border);
+            margin-top: 1.1rem;
+            padding-top: 1.1rem;
+        }
+
+        .ayah-panel-num {
+            font-size: 0.72rem;
+            color: var(--muted);
+            font-family: var(--font-heading);
+            letter-spacing: 0.05em;
+        }
+
+        .ayah-panel-ar {
+            font-family: 'Amiri', 'Scheherazade New', serif;
+            font-size: 1.6rem;
+            line-height: 2;
+            direction: rtl;
+            text-align: right;
+            color: var(--emerald-light);
+            margin: 0.3rem 0 0.6rem;
+        }
+
+        .ayah-panel-tr {
+            font-size: 0.92rem;
+            line-height: 1.75;
+            color: var(--ink);
+        }
+
+        .ayah-panel-src {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 1rem;
+        }
+
+        .ayah-panel .offcanvas-body {
+            overflow-x: hidden;
+        }
+
+        .ayah-panel-ar {
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 575.98px) {
+            .ayah-panel-ar {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* ── Chapter notes list (modal) ── */
+        .chapter-notes-list {
+            max-height: 40vh;
+            overflow-y: auto;
+        }
+
+        .note-item {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.7rem 0.85rem;
+            margin-bottom: 0.5rem;
+            background: var(--cream);
+        }
+
+        .note-item-text {
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: var(--ink);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .note-item-actions {
+            display: flex;
+            gap: 0.9rem;
+            margin-top: 0.4rem;
+        }
+
+        .note-item-actions button {
+            background: none;
+            border: 0;
+            padding: 0;
+            font-size: 0.76rem;
+            color: var(--muted);
+        }
+
+        .note-item-actions button:hover {
+            color: var(--emerald-light);
+        }
+
+        .note-item-actions .note-del:hover {
+            color: #dc3545;
+        }
+
+        /* ── Keyboard hint (sirf keyboard/mouse wale devices pe) ── */
+        .key-hint {
+            display: none;
+            flex-shrink: 0;
+            font-family: inherit;
+            font-size: 0.75rem;
+            line-height: 1;
+            padding: 0.2rem 0.45rem;
+            border-radius: 4px;
+            margin: 3px;
+            color: inherit;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .key-hint {
+                display: inline-block;
+            }
+
+            .chapter-nav-btn .nav-arrow-icon {
+                display: none;
+            }
+        }
     </style>
 @endpush
 
@@ -865,7 +995,7 @@
                                 </button>
                                 <button type="button" class="icon-btn" data-bs-toggle="modal" data-bs-target="#noteModal"
                                     aria-label="Add a note" title="Add a note">
-                                    <i class="bi bi-journal-plus"></i>
+                                    <i class="bi bi-pencil-square"></i>
                                 </button>
                             @endauth
                             <div class="read-size-ctrl" role="group" aria-label="Text size">
@@ -901,7 +1031,8 @@
                         @if ($prevChapter)
                             <a href="{{ route('stories.chapter', [$story->slug, $prevChapter->slug]) }}"
                                 class="btn-emerald btn chapter-nav-btn prev" title="{{ $prevChapter->title }}">
-                                <i class="bi bi-arrow-left me-2"></i>
+                                <i class="bi bi-arrow-left me-2 nav-arrow-icon"></i>
+                                <kbd class="key-hint me-2" aria-hidden="true">←</kbd>
                                 <span class="chapter-nav-title">{{ $prevChapter->title }}</span>
                             </a>
                         @else
@@ -925,8 +1056,8 @@
                             <a href="{{ route('stories.chapter', [$story->slug, $nextChapter->slug]) }}"
                                 class="btn-emerald btn chapter-nav-btn next" title="{{ $nextChapter->title }}">
                                 <span class="chapter-nav-title">{{ $nextChapter->title }}</span>
-                                <i class="bi bi-arrow-right ms-2"></i>
-                            </a>
+                                <kbd class="key-hint ms-2" aria-hidden="true">→</kbd>
+                                <i class="bi bi-arrow-right ms-2 nav-arrow-icon"></i> </a>
                         @else
                             <div class="chapter-nav-spacer"></div>
                         @endif
@@ -954,6 +1085,18 @@
             </article>
         </div>
     </div>
+    <div class="offcanvas offcanvas-end ayah-panel" tabindex="-1" id="ayahPanel" aria-labelledby="ayahPanelLabel">
+        <div class="offcanvas-header">
+            <h6 class="heading-font mb-0" id="ayahPanelLabel">Ayah</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" title="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div id="ayahPanelBody"></div>
+            <a id="ayahPanelFull" href="#" class="btn btn-outline-secondary btn-sm w-100 mt-4">
+                Read in Qur'an reader
+            </a>
+        </div>
+    </div>
     @auth
         <div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
@@ -961,6 +1104,7 @@
                     <div class="modal-body p-4">
                         <h6 class="heading-font mb-1" id="noteModalLabel">Add a note</h6>
                         <p class="text-muted small mb-3">{{ $story->title }} — {{ $chapter->title }}</p>
+                        <div id="chapterNotesList" class="chapter-notes-list mb-3"></div>
                         <textarea id="noteContent" class="form-control mb-3" rows="5" maxlength="2000"
                             placeholder="What did you learn or want to remember?"></textarea>
                         <div class="d-flex gap-2">
@@ -1040,15 +1184,15 @@
                 banner.className = 'completion-card';
                 banner.id = 'completionCard';
                 banner.innerHTML = `
-                                                                                                                                                                                                                                                                                                                                                                                                                                        <div class="cc-arabic">الْحَمْدُ لِلَّٰهِ</div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                        <h5 class="heading-font mt-2 mb-1 cc-title">Story Completed</h5>
-                                                                                                                                                                                                                                                                                                                                                                                                                                        <p class="cc-text"></p>
-                                                                                                                                                                                                                                                                                                                                                                                                                                        <p class="cc-stats"></p>
-                                                                                                                                                                                                                                                                                                                                                                                                                                        <div class="cc-actions">
-                                                                                                                                                                                                                                                                                                                                                                                                                                            <a href="${storiesIndexUrl}" class="btn cc-btn-gold">Explore More Stories</a>
-                                                                                                                                                                                                                                                                                                                                                                                                                                            <a href="${storyShowUrl}" class="btn cc-btn-ghost">Back to Story</a>
-                                                                                                                                                                                                                                                                                                                                                                                                                                        </div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                    `;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="cc-arabic">الْحَمْدُ لِلَّٰهِ</div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <h5 class="heading-font mt-2 mb-1 cc-title">Story Completed</h5>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <p class="cc-text"></p>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <p class="cc-stats"></p>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="cc-actions">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        <a href="${storiesIndexUrl}" class="btn cc-btn-gold">Explore More Stories</a>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        <a href="${storyShowUrl}" class="btn cc-btn-ghost">Back to Story</a>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                `;
                 banner.querySelector('.cc-text').textContent = `You have completed ${storyTitle}.`;
                 banner.querySelector('.cc-stats').textContent = storyStats;
                 article.appendChild(banner);
@@ -1064,25 +1208,25 @@
                 const toast = document.createElement('div');
                 toast.className = 'chapter-complete-toast';
                 toast.innerHTML = `
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <span class="toast-ar">الْحَمْدُ لِلَّٰهِ</span>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <span class="toast-txt">Chapter completed</span>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        `;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        <span class="toast-ar">الْحَمْدُ لِلَّٰهِ</span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        <span class="toast-txt">Chapter completed</span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    `;
                 toast.style.cssText =
                     `
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                position: fixed;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                top: 80px;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                left: 50%;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                transform: translateX(-50%) translateY(-12px);
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                background: linear-gradient(135deg, var(--emerald-dark), var(--emerald));
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                padding: 0.75rem 1.5rem;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        border-radius: 50px;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    z-index: 9999;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    display: flex;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    align-items: center;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    opacity: 0;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    transition: opacity 0.35s ease, transform 0.35s ease;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                `;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            position: fixed;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            top: 80px;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            left: 50%;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            transform: translateX(-50%) translateY(-12px);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            background: linear-gradient(135deg, var(--emerald-dark), var(--emerald));
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            padding: 0.75rem 1.5rem;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    border-radius: 50px;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                z-index: 9999;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                display: flex;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                align-items: center;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                opacity: 0;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                transition: opacity 0.35s ease, transform 0.35s ease;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            `;
                 document.body.appendChild(toast);
 
                 requestAnimationFrame(() => {
@@ -1127,6 +1271,7 @@
             document.addEventListener('keydown', function (e) {
                 if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
                 if (document.body.classList.contains('modal-open')) return;
+                if (document.querySelector('.offcanvas.show')) return;
 
                 const tag = (e.target.tagName || '').toLowerCase();
                 if (['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable) return;
@@ -1195,6 +1340,85 @@
                     .finally(() => { btn.disabled = false; });
             }
 
+            const noteChapterId = {{ $chapter->id }};
+            const notesUrl = "{{ route('notes.store') }}";
+            let chapterNotes = @json($chapterNotes ?? []);
+            let editingNoteId = null;
+
+            function renderNotes() {
+                const box = document.getElementById('chapterNotesList');
+                if (!box) return;
+                box.innerHTML = '';
+                if (!chapterNotes.length) return;
+
+                const head = document.createElement('p');
+                head.className = 'sidebar-section-title';
+                head.textContent = 'Your notes on this chapter';
+                box.appendChild(head);
+
+                chapterNotes.forEach(n => {
+                    const item = document.createElement('div');
+                    item.className = 'note-item';
+
+                    const text = document.createElement('div');
+                    text.className = 'note-item-text';
+                    text.textContent = n.content;
+
+                    const actions = document.createElement('div');
+                    actions.className = 'note-item-actions';
+
+                    const editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.textContent = 'Edit';
+                    editBtn.onclick = () => startEdit(n.id);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'note-del';
+                    delBtn.textContent = 'Delete';
+                    delBtn.onclick = () => deleteNote(n.id);
+
+                    actions.append(editBtn, delBtn);
+                    item.append(text, actions);
+                    box.appendChild(item);
+                });
+            }
+
+            function setEditorMode(id) {
+                editingNoteId = id;
+                document.getElementById('noteModalLabel').textContent = id ? 'Edit note' : 'Add a note';
+                document.getElementById('saveNoteBtn').textContent = id ? 'Update note' : 'Save note';
+            }
+
+            function startEdit(id) {
+                const n = chapterNotes.find(x => x.id === id);
+                if (!n) return;
+                const field = document.getElementById('noteContent');
+                field.value = n.content;
+                setEditorMode(id);
+                field.focus();
+            }
+
+            function deleteNote(id) {
+                if (!confirm('Delete this note?')) return;
+
+                fetch(`${notesUrl}/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken }
+                })
+                    .then(r => {
+                        if (!r.ok) throw new Error(r.status);
+                        chapterNotes = chapterNotes.filter(x => x.id !== id);
+                        if (editingNoteId === id) {
+                            document.getElementById('noteContent').value = '';
+                            setEditorMode(null);
+                        }
+                        renderNotes();
+                        showFlash('Note Deleted', 'success');
+                    })
+                    .catch(() => showFlash('Could not delete note. Please try again.', 'error'));
+            }
+
             function saveNote() {
                 const field = document.getElementById('noteContent');
                 const btn = document.getElementById('saveNoteBtn');
@@ -1202,33 +1426,130 @@
                 if (!content) { field.focus(); return; }
 
                 btn.disabled = true;
+                const isEdit = editingNoteId !== null;
 
-                fetch("{{ route('notes.store') }}", {
-                    method: 'POST',
+                fetch(isEdit ? `${notesUrl}/${editingNoteId}` : notesUrl, {
+                    method: isEdit ? 'PUT' : 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': csrfToken
                     },
-                    body: JSON.stringify({
-                        story_id: noteStoryId,
-                        title: noteTitle,
-                        content: content,
-                        is_private: true
-                    })
+                    body: JSON.stringify(isEdit
+                        ? { content: content }
+                        : {
+                            story_id: noteStoryId,
+                            story_chapter_id: noteChapterId,
+                            title: noteTitle,
+                            content: content,
+                            is_private: true
+                        })
                 })
                     .then(r => {
                         if (!r.ok) throw new Error(r.status);
                         return r.json();
                     })
-                    .then(() => {
+                    .then(data => {
+                        if (isEdit) {
+                            chapterNotes = chapterNotes.map(x => x.id === data.note.id ? data.note : x);
+                        } else {
+                            chapterNotes.unshift(data.note);
+                        }
                         field.value = '';
+                        setEditorMode(null);
+                        renderNotes();
                         bootstrap.Modal.getInstance(document.getElementById('noteModal'))?.hide();
-                        showFlash('Note Saved', 'success');
+                        showFlash(isEdit ? 'Note Updated' : 'Note Saved', 'success');
                     })
                     .catch(() => showFlash('Could not save note. Please try again.', 'error'))
                     .finally(() => { btn.disabled = false; });
             }
+
+            document.getElementById('noteModal')?.addEventListener('hidden.bs.modal', function () {
+                document.getElementById('noteContent').value = '';
+                setEditorMode(null);
+            });
+
+            renderNotes();
+
+
+            (function () {
+                const panelEl = document.getElementById('ayahPanel');
+                if (!panelEl) return;
+
+                const bodyEl = document.getElementById('ayahPanelBody');
+                const titleEl = document.getElementById('ayahPanelLabel');
+                const fullEl = document.getElementById('ayahPanelFull');
+                const previewBase = "{{ url('/ayah-preview') }}";
+                let reqId = 0;
+
+                function showMessage(text) {
+                    bodyEl.innerHTML = '';
+                    const p = document.createElement('p');
+                    p.className = 'text-muted small mb-0';
+                    p.textContent = text;
+                    bodyEl.appendChild(p);
+                }
+
+                function render(data) {
+                    titleEl.textContent = `${data.surah} · ${titleEl.dataset.ref}`;
+                    bodyEl.innerHTML = '';
+                    data.ayahs.forEach(a => {
+                        const item = document.createElement('div');
+                        item.className = 'ayah-panel-item';
+
+                        const num = document.createElement('div');
+                        num.className = 'ayah-panel-num';
+                        num.textContent = `${data.surah_number}:${a.number}`;
+
+                        const ar = document.createElement('p');
+                        ar.className = 'ayah-panel-ar';
+                        ar.textContent = a.arabic;
+
+                        const tr = document.createElement('p');
+                        tr.className = 'ayah-panel-tr mb-0';
+                        tr.textContent = a.text || 'Translation not available for this ayah.';
+
+                        if (data.ayahs.length > 1) item.append(num);
+                        item.append(ar, tr);
+                        bodyEl.appendChild(item);
+                    });
+
+                    if (data.translation_name) {
+                        const src = document.createElement('div');
+                        src.className = 'ayah-panel-src';
+                        src.textContent = data.translation_name;
+                        bodyEl.appendChild(src);
+                    }
+                }
+
+                document.addEventListener('click', function (e) {
+                    const chip = e.target.closest('.js-ayah-chip');
+                    if (!chip) return;
+                    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+                    e.preventDefault();
+
+                    const { surah, ayah, to } = chip.dataset;
+                    const myReq = ++reqId;
+
+                    titleEl.dataset.ref = chip.textContent.trim();
+                    titleEl.textContent = titleEl.dataset.ref;
+                    fullEl.href = chip.href;
+                    showMessage('Loading…');
+                    bootstrap.Offcanvas.getOrCreateInstance(panelEl).show();
+
+                    const qs = to ? `?to=${encodeURIComponent(to)}` : '';
+                    fetch(`${previewBase}/${surah}/${ayah}${qs}`, { headers: { 'Accept': 'application/json' } })
+                        .then(r => {
+                            if (!r.ok) throw new Error(r.status);
+                            return r.json();
+                        })
+                        .then(data => { if (myReq === reqId) render(data); })
+                        .catch(() => { if (myReq === reqId) showMessage('Could not load this ayah. Please try again.'); });
+                });
+            })();
+
+
         </script>
     @endpush
 

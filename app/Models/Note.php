@@ -16,6 +16,7 @@ class Note extends Model
         'user_id',
         'ayah_id',
         'story_id',
+        'story_chapter_id',
         'hadith_id',
         'title',
         'content',
@@ -51,6 +52,11 @@ class Note extends Model
     public function hadith(): BelongsTo
     {
         return $this->belongsTo(Hadith::class);
+    }
+
+    public function storyChapter(): BelongsTo
+    {
+        return $this->belongsTo(StoryChapter::class);
     }
     // -------------------------------------------------------
     // SCOPES

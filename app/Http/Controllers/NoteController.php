@@ -11,6 +11,7 @@ use Illuminate\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use App\Models\Hadith;
+use Illuminate\Validation\Rule;
 
 class NoteController extends Controller
 {
@@ -21,7 +22,7 @@ class NoteController extends Controller
     {
         $notes = Note::query()
             ->forUser(Auth::id())
-            ->with(['ayah.surah', 'hadith.collection', 'hadith.chapter', 'story'])  // 👈 add karo
+            ->with(['ayah.surah', 'hadith.collection', 'hadith.chapter', 'story', 'storyChapter'])  // 👈 add karo
             ->latest()
             ->paginate(15);
 
@@ -39,6 +40,10 @@ class NoteController extends Controller
         $validated = $request->validate([
             'ayah_id'    => ['nullable', 'exists:ayahs,id'],
             'story_id'   => ['nullable', 'exists:stories,id'],
+            'story_chapter_id' => [
+                'nullable',
+                Rule::exists('story_chapters', 'id')->where('story_id', $request->input('story_id')),
+            ],
             'hadith_id'  => ['nullable', 'exists:hadiths,id'],
             'title'      => ['nullable', 'string', 'max:255'], // ✅ relaxed
             'content'    => ['required', 'string'],
@@ -87,6 +92,10 @@ class NoteController extends Controller
         $validated = $request->validate([
             'ayah_id'    => ['nullable', 'exists:ayahs,id'],
             'story_id'   => ['nullable', 'exists:stories,id'],
+            'story_chapter_id' => [
+                'nullable',
+                Rule::exists('story_chapters', 'id')->where('story_id', $request->input('story_id')),
+            ],
             'hadith_id'  => ['nullable', 'exists:hadiths,id'],
             'title'      => ['nullable', 'string', 'max:255'],
             'content'    => ['required', 'string'],

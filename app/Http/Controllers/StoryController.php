@@ -13,6 +13,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use App\Services\BookmarkService;
+use App\Models\Note;
+use App\Models\Surah;
+use App\Models\Ayah;
+use App\Models\Translation;
+use App\Models\AyahTranslation;
 
 class StoryController extends Controller
 {
@@ -130,6 +135,10 @@ class StoryController extends Controller
             $data['completedChapterIds'] = $completedIds;
             $data['completedChaptersCount'] = count($completedIds);
             $data['isStoryCompleted'] = count($completedIds) === $totalChapters;
+            $data['chapterNotes'] = Note::forUser($user->id)
+                ->where('story_chapter_id', $chapter->id)
+                ->latest()
+                ->get(['id', 'title', 'content']);
         } else {
             $data['isChapterCompleted'] = false;
             $data['completedChapterIds'] = [];
@@ -140,6 +149,49 @@ class StoryController extends Controller
 
         return view('stories.chapter', $data);
     }
+
+    public function ayahPreview(Request $request, int $surahNumber, int $ayahNumber): JsonResponse
+    {
+        $surahModel = Surah::where('number', $surahNumber)->firstOrFail();
+
+        // "32:7-9" jaisi range ke liye, max 10 ayah
+        $from = $ayahNumber;
+        $to = min(max((int) $request->query('to', $from), $from), $from + 9);
+
+        $ayahs = Ayah::where('surah_id', $surahModel->id)
+            ->whereBetween('number', [$from, $to])
+            ->orderBy('number')
+            ->get(['id', 'number', 'text_arabic']);
+
+        abort_if($ayahs->isEmpty(), 404);
+
+        $slug = $request->query('translation')
+            ?: Auth::user()?->preferred_translation
+            ?: 'sahih-international';
+
+        $translation = Translation::where('slug', $slug)->where('is_active', true)->first()
+            ?? Translation::where('slug', 'sahih-international')->first();
+
+        $texts = $translation
+            ? AyahTranslation::where('translation_id', $translation->id)
+            ->whereIn('ayah_id', $ayahs->pluck('id'))
+            ->pluck('text', 'ayah_id')
+            : collect();
+
+        return response()->json([
+            'surah'            => $surahModel->name_transliteration,
+            'surah_number'     => $surahModel->number,
+            'translation_name' => $translation?->name,
+            'author'           => $translation?->author,
+            'ayahs'            => $ayahs->map(fn($a) => [
+                'number' => $a->number,
+                'arabic' => $a->text_arabic,
+                'text'   => $texts[$a->id] ?? null,
+            ])->values(),
+        ]);
+    }
+
+
 
     // GET /prophets
     public function prophets(): View

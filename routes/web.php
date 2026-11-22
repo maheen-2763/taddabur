@@ -142,6 +142,13 @@ Route::get(
     '/stories/{story:slug}/{chapter:slug}',
     [StoryController::class, 'chapter']
 )->name('stories.chapter');
+
+Route::get('/ayah-preview/{surahNumber}/{ayahNumber}', [StoryController::class, 'ayahPreview'])
+    ->whereNumber(['surahNumber', 'ayahNumber'])
+    ->middleware('throttle:60,1')
+    ->name('ayah.preview');
+
+
 // Prophets listing
 Route::get('/prophets', [StoryController::class, 'prophets'])->name('prophets.index');
 Route::get('/prophets/{prophet:slug}', [StoryController::class, 'prophetStories'])->name('prophets.show');
