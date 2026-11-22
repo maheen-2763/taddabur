@@ -19,26 +19,44 @@ class Scholar extends Model
         'slug',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'birth_ah' => 'integer',
+            'death_ah' => 'integer',
+        ];
+    }
+
+    public function getMadhabLabelAttribute(): string
+    {
+        return match ($this->madhab) {
+            'hanafi' => 'Hanafi',
+            'maliki' => 'Maliki',
+            'shafi_i' => "Shafi'i",
+            'hanbali' => 'Hanbali',
+            default => ucfirst((string) $this->madhab),
+        };
+    }
+
     // Relations
     public function teachings(): HasMany
     {
-        return $this->hasMany(ScholarTeaching::class)
-            ->orderBy('order_index');
+        return $this->hasMany(ScholarTeaching::class)->orderBy('order_index')->orderBy('id');
     }
 
     public function quotes(): HasMany
     {
-        return $this->hasMany(ScholarQuote::class);
+        return $this->hasMany(ScholarQuote::class)->orderBy('id');
     }
 
     public function students(): HasMany
     {
-        return $this->hasMany(ScholarStudent::class);
+        return $this->hasMany(ScholarStudent::class)->orderBy('id');
     }
 
     public function works(): HasMany
     {
-        return $this->hasMany(ScholarWork::class);
+        return $this->hasMany(ScholarWork::class)->orderBy('id');
     }
 
     // Accessors
@@ -51,5 +69,15 @@ class Scholar extends Model
     public function scopeByMadhab($query, string $madhab)
     {
         return $query->where('madhab', $madhab);
+    }
+
+    public function sources(): HasMany
+    {
+        return $this->hasMany(ScholarSource::class)->orderBy('id');
+    }
+
+    public function claimChecks(): HasMany
+    {
+        return $this->hasMany(ScholarClaimCheck::class)->orderBy('id');
     }
 }

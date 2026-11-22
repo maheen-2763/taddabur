@@ -160,12 +160,12 @@
    ============================================================ */
 .trials-card {
     border-radius: 0.75rem;
-    border-left: 4px solid #b8860b !important;
-    background: color-mix(in srgb, #b8860b 5%, transparent);
+    border-left: 4px solid var(--madhab-color, #ccc) !important;
+    background: color-mix(in srgb, var(--madhab-color, #ccc) 5%, transparent);
 }
 
 .trials-card h5 {
-    color: #8a6914;
+    color: var(--madhab-color, inherit);
 }
 
 /* ============================================================
@@ -418,4 +418,28 @@
     .scholars-topbar {
         padding: 0.6rem 1rem;
     }
+}
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1049;
+}
+
+.sidebar-overlay.is-visible {
+    display: block;
+}
+
+.sidebar-toggle {
+    background: var(--emerald);
+    color: #fff;
+    font-size: 0.85rem;
+    border-radius: var(--radius);
+    padding: 0.5rem 1rem;
+}
+
+.sidebar-icon {
+    color: var(--gold);
+    font-size: 0.9rem;
 }

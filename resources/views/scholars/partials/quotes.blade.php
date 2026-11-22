@@ -10,11 +10,12 @@
             <p class="fst-italic text-secondary">@honor($quote->quote_english)</p>
             @if ($quote->source)
                 <footer class="blockquote-footer mt-2">
-                    <cite>{{ $quote->source }}</cite>
+                    <cite>@honor($quote->source)</cite>
                 </footer>
             @endif
         </div>
     </div>
 @empty
-    <p class="alert alert-info">No quotes recorded yet.</p>
+    <p class="alert alert-info">No quotes are shown yet. Quotes are added only after their wording and source have been
+        checked.</p>
 @endforelse

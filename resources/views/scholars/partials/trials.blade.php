@@ -1,8 +1,8 @@
 @if ($scholar->trials)
-    <div class="card border-0 shadow-sm trials-card">
+    <div class="card border-0 shadow-sm trials-card" style="--madhab-color: var(--madhab-{{ $scholar->madhab }})">
         <div class="card-body">
             <h5 class="fw-bold">Trials & Tests of Faith</h5>
-            <p>{{ $scholar->trials }}</p>
+            <p>@honor($scholar->trials)</p>
         </div>
     </div>
 @else

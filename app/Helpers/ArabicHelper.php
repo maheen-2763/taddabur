@@ -37,13 +37,12 @@ class ArabicHelper
         return trim(preg_replace('/\s+/', ' ', $text));
     }
 
-
     /**
      * Hijri Date
      */
     public static function hijriDate(): string
     {
-        return Hijri::Date('j F Y') . ' هـ';
+        return Hijri::Date('j F Y').' هـ';
     }
 
     public static function stripBismillah(string $text): string
@@ -67,20 +66,26 @@ class ArabicHelper
 
     public static function wrapHonorifics(?string $text): string
     {
-        if (!$text) return '';
+        if (! $text) {
+            return '';
+        }
 
         // Pehle escape (XSS se bachav), phir ﷺ ko span mein wrap karo
         return str_replace('ﷺ', '<span class="arabic-symbol">ﷺ</span>', e($text));
     }
 
-
-    public static function wrapHonorificsInHtml(?string $html): string
+    /**
+     * Wraps the honorific symbol in a span.
+     * Expects input that is ALREADY HTML-escaped (use via the @honor directive).
+     */
+    public static function wrapHonorificsInHtml(?string $escapedHtml): string
     {
-        if (!$html) return '';
+        if ($escapedHtml === null || $escapedHtml === '') {
+            return '';
+        }
 
-        return str_replace('ﷺ', '<span class="arabic-symbol">ﷺ</span>', $html);
+        return str_replace('ﷺ', '<span class="arabic-symbol">ﷺ</span>', $escapedHtml);
     }
-
 
     public static function normalizeForCompare(string $text): string
     {
@@ -96,8 +101,6 @@ class ArabicHelper
 
         return trim(preg_replace('/\s+/u', ' ', $text));
     }
-
-
 
     public static function normalizeHarakat(string $text): string
     {

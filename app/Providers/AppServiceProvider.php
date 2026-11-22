@@ -1,45 +1,48 @@
 <?php
+
 // app/Providers/AppServiceProvider.php
 
 namespace App\Providers;
 
-
+use App\Listeners\EndSessionsAfterPasswordReset;
+use App\Listeners\LogAuthActivity;
+use App\Listeners\SendWelcomeEmail;
+use App\Mail\ResetPasswordMail;
+use App\Models\Complaint;
+use App\Models\Hadith;
+use App\Models\Story;
+use App\Models\StoryChapter;
+use App\Models\Surah;
+use App\Observers\AdminContentObserver;
+use App\Observers\StoryChapterObserver;
+use App\Observers\StoryObserver;
 use App\Services\BookmarkService;
 use App\Services\DashboardService;
 use App\Services\NoteService;
 use App\Services\QuranApiService;
 use App\Services\QuranService;
 use App\Services\StoryService;
-use Illuminate\Support\ServiceProvider;
-use App\Models\StoryChapter;
-use App\Observers\StoryChapterObserver;
-use Illuminate\Pagination\Paginator;
-use Illuminate\Support\Facades\URL;
-use Illuminate\Auth\Events\Verified;
-use App\Listeners\SendWelcomeEmail;
-use App\Listeners\LogAuthActivity;
-use App\Models\Story;
-use App\Observers\StoryObserver;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\View;
-use App\Models\Hadith;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Filesystem\FilesystemAdapter;
-use League\Flysystem\Filesystem;
-use Masbug\Flysystem\GoogleDriveAdapter;
+use App\View\Composers\ScholarSidebarComposer;
 use Google\Client as GoogleClient;
 use Google\Service\Drive as GoogleServiceDrive;
-use App\Mail\{ResetPasswordMail, VerifyEmailMail};
-use Illuminate\Auth\Notifications\{ResetPassword, VerifyEmail};
+use Illuminate\Auth\Events\Verified;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
-use Illuminate\Support\Facades\Blade;
-use App\Models\Complaint;
-use App\Observers\AdminContentObserver;
-use App\Listeners\EndSessionsAfterPasswordReset;
+use League\Flysystem\Filesystem;
+use Masbug\Flysystem\GoogleDriveAdapter;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -59,7 +62,7 @@ class AppServiceProvider extends ServiceProvider
     {
 
         Storage::extend('google', function ($app, $config) {
-            $client = new GoogleClient();
+            $client = new GoogleClient;
             $client->setClientId($config['clientId']);
             $client->setClientSecret($config['clientSecret']);
             $client->refreshToken($config['refreshToken']);
@@ -74,7 +77,7 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        View::composer('admin.layout', fn($view) => $view->with('openComplaintsCount', Complaint::open()->count()));
+        View::composer('admin.layout', fn ($view) => $view->with('openComplaintsCount', Complaint::open()->count()));
 
         Story::observe(StoryObserver::class);
 
@@ -83,8 +86,8 @@ class AppServiceProvider extends ServiceProvider
         }
 
         StoryChapter::observe(StoryChapterObserver::class);
-        \Illuminate\Support\Facades\Route::bind('surah', function ($value) {
-            return \App\Models\Surah::where('number', $value)->firstOrFail();
+        Route::bind('surah', function ($value) {
+            return Surah::where('number', $value)->firstOrFail();
         });
 
         View::composer('layouts.app', function ($view) {
@@ -95,6 +98,11 @@ class AppServiceProvider extends ServiceProvider
             return "<?php echo \\App\\Helpers\\ArabicHelper::wrapHonorificsInHtml(e({$expression})); ?>";
         });
 
+        View::composer(
+            'scholars.partials.sidebar',
+            ScholarSidebarComposer::class
+        );
+
         Event::subscribe(LogAuthActivity::class);
 
         Event::subscribe(EndSessionsAfterPasswordReset::class);
@@ -103,7 +111,7 @@ class AppServiceProvider extends ServiceProvider
 
         Paginator::useBootstrapFive();
 
-        Password::defaults(fn() => Password::min(8)->letters()->numbers());
+        Password::defaults(fn () => Password::min(8)->letters()->numbers());
 
         ResetPassword::toMailUsing(function ($user, string $token) {
             $url = url(route('password.reset', [
@@ -116,14 +124,14 @@ class AppServiceProvider extends ServiceProvider
                 ->to($user->email);
         });
 
-        RateLimiter::for('login', fn(Request $r) => Limit::perMinute(20)->by($r->ip()));
-        RateLimiter::for('register', fn(Request $r) => Limit::perHour(10)->by($r->ip()));
-        RateLimiter::for('password-email', fn(Request $r) => [
+        RateLimiter::for('login', fn (Request $r) => Limit::perMinute(20)->by($r->ip()));
+        RateLimiter::for('register', fn (Request $r) => Limit::perHour(10)->by($r->ip()));
+        RateLimiter::for('password-email', fn (Request $r) => [
             Limit::perMinute(3)->by($r->ip()),
             Limit::perHour(5)->by(Str::lower((string) $r->input('email'))),
         ]);
-        RateLimiter::for('password-reset', fn(Request $r) => Limit::perMinute(5)->by($r->ip()));
-        RateLimiter::for('verification-send', fn(Request $r) => [
+        RateLimiter::for('password-reset', fn (Request $r) => Limit::perMinute(5)->by($r->ip()));
+        RateLimiter::for('verification-send', fn (Request $r) => [
             Limit::perMinute(1)->by($r->user()?->id ?: $r->ip()),
             Limit::perHour(6)->by($r->user()?->id ?: $r->ip()),
         ]);

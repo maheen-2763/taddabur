@@ -95,6 +95,7 @@
     @endunless
 
     {{-- ✅ MAIN CONTENT — sirf EK jagah render hota hai --}}
+    {{-- Main content: rendered once, with or without the sidebar --}}
     @hasSection('sidebar')
         <div class="scholars-topbar">
             <a href="{{ route('home') }}">Home</a>
@@ -103,15 +104,12 @@
         </div>
 
         <div class="scholars-wrapper">
-            <aside class="scholars-sidebar" id="scholarsSidebar">
+            <aside class="scholars-sidebar" id="scholarsSidebar" aria-label="Scholars navigation">
                 <div class="scholars-sidebar-inner">
                     @yield('sidebar')
                 </div>
             </aside>
-            <div class="d-lg-none" id="sidebarOverlay"
-                style="display:none!important; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1049;"
-                onclick="closeSidebar()">
-            </div>
+            <div class="sidebar-overlay d-lg-none" id="sidebarOverlay"></div>
             <main class="scholars-main">
                 @yield('content')
             </main>
@@ -221,7 +219,7 @@
                     @if ($devNoteHadith)
                         <div class="dev-note-hadith">
                             <p class="dev-note-hadith-text">
-                                "{{ $devNoteHadith->english }}"
+                                "@honor($devNoteHadith->english)"
                             </p>
                             <small class="dev-note-hadith-source">
                                 — {{ $devNoteHadith->collection?->name }}, Hadith {{ $devNoteHadith->number }}

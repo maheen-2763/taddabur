@@ -2,7 +2,10 @@
 
 @section('title', 'The Four Great Imams of Islamic Jurisprudence')
 
+@section('breadcrumb')Scholars @endsection
+
 @section('content')
+    @include('scholars.partials.sidebar-toggle')
     <div class="container py-5">
         <h1 class="mb-2">The Four Great Imams</h1>
         <p class="text-muted mb-3">Founders of the four major schools of Islamic jurisprudence (Madhabs)</p>
@@ -19,7 +22,7 @@
                             <div class="mb-3">
                                 <span
                                     class="badge imam-badge">{{ $scholar->madhab === 'shafi_i' ? "Shafi'i" : ucfirst($scholar->madhab) }}</span>
-                                <span class="badge bg-secondary">{{ $scholar->birth_ah }}–{{ $scholar->death_ah }} AH</span>
+                                <span class="badge bg-secondary">{{ $scholar->period }}</span>
                             </div>
                             <a href="{{ route('scholars.show', $scholar->slug) }}"
                                 class="btn btn-sm btn-outline-primary stretched-link">
@@ -30,5 +33,6 @@
                 </div>
             @endforeach
         </div>
+        @include('scholars.partials.source-note', ['context' => 'index'])
     </div>
 @endsection
