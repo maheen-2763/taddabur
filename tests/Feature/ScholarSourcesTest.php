@@ -71,4 +71,32 @@ class ScholarSourcesTest extends TestCase
 
         $this->get('/scholars/src')->assertOk()->assertSee('see the Sources tab');
     }
+
+
+    public function test_show_note_says_not_reviewed_until_a_source_is_reviewed(): void
+    {
+        $scholar = $this->makeScholar();
+        $scholar->sources()->create(['title' => 'Work']);
+
+        $this->get('/scholars/src')
+            ->assertOk()
+            ->assertSee('has not yet been reviewed by a scholar');
+
+        $scholar->sources()->update(['status' => 'reviewed']);
+
+        $this->get('/scholars/src')
+            ->assertOk()
+            ->assertSee('Some sources have been marked as reviewed')
+            ->assertDontSee('has not yet been reviewed by a scholar');
+    }
+
+    public function test_index_note_points_to_the_sources_tab_without_claiming_review(): void
+    {
+        $this->makeScholar();
+
+        $this->get(route('scholars.index'))
+            ->assertOk()
+            ->assertSee('Each profile has a Sources tab')
+            ->assertDontSee('have been marked as reviewed');
+    }
 }

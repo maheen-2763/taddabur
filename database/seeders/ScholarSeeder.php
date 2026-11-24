@@ -44,7 +44,7 @@ class ScholarSeeder extends Seeder
         $model::where('scholar_id', $scholarId)->delete();
 
         $model::insert(array_map(
-            fn (array $row) => $row + [
+            fn(array $row) => $row + [
                 'scholar_id' => $scholarId,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -64,7 +64,7 @@ class ScholarSeeder extends Seeder
                     'birth_ah' => 80,
                     'death_ah' => 150,
                     'madhab' => 'hanafi',
-                    'biography' => "Al-Nu'man ibn Thabit, known as Abu Hanifa, is the eponym of the Hanafi school of law. Most historians place his birth in Kufa, Iraq, in 80 AH (about 699 CE), although other years are also given. Sources differ on his ancestry, and many describe him as being of Persian origin. He studied law in Kufa under Hammad ibn Abi Sulayman and became the leading legal authority there after Hammad's death. He died in 150 AH (767 CE). His legal views were preserved mainly by his students Abu Yusuf and Muhammad al-Shaybani. Some sources count him among the Tabi'un, the generation after the Companions of the Prophet.",
+                    'biography' => "Al-Nu'man ibn Thabit, known as Abu Hanifa, is the eponym of the Hanafi school of law. Most historians place his birth in Kufa, Iraq, in 80 AH (about 699 CE), although other years are also given. Sources differ on his ancestry, and many describe him as being of Persian origin. He studied law in Kufa under Hammad ibn Abi Sulayman and became the leading legal authority there after Hammad's death. He died in 150 AH (767 CE). His legal views were preserved mainly by his students Abu Yusuf and Muhammad al-Shaybani. Some sources count him among the Tabi'un, the generation after the Companions of the Prophet ﷺ.",
                     'early_life' => 'Abu Hanifa was born in Kufa, a major centre of scholarship at the time. His grandfather Zuta is said to have been brought from Kabul as a slave and later freed, after which the family became clients (mawali) of an Arab tribe. Sources report that he studied with Hammad ibn Abi Sulayman for about eighteen years. Some sources also say that he travelled to Mecca and Medina in his youth.',
                     'trials' => 'Abu Hanifa is reported to have declined official posts. The governor of Iraq, Ibn Hubayra, pressed him to accept a post under the Umayyads, and in 763 CE the Abbasid caliph al-Mansur offered him the office of chief judge (qadi al-qudat). He is reported to have refused both and to have died in prison in 150 AH. The cause of his death is not clear, and accounts of his treatment differ.',
                 ],
@@ -81,7 +81,7 @@ class ScholarSeeder extends Seeder
                     ],
                     [
                         'name' => 'Hammad ibn Abi Hanifa',
-                        'arabic_name' => null,
+                        'arabic_name' => 'حماد بن أبي حنيفة',
                         'description' => 'His son, who is reported to have become a distinguished jurist.',
                     ],
                 ],

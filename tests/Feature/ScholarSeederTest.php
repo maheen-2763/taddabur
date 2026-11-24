@@ -94,10 +94,10 @@ class ScholarSeederTest extends TestCase
     public function test_removed_claims_do_not_reappear_in_page_text(): void
     {
         $text = implode("\n", array_merge(
-            Scholar::all()->flatMap(fn ($s) => [$s->biography, $s->early_life, $s->trials])->all(),
-            ScholarStudent::all()->flatMap(fn ($r) => [$r->name, $r->description])->all(),
-            ScholarWork::all()->flatMap(fn ($r) => [$r->title, $r->description])->all(),
-            ScholarTeaching::all()->flatMap(fn ($r) => [$r->title, $r->content])->all(),
+            Scholar::all()->flatMap(fn($s) => [$s->biography, $s->early_life, $s->trials])->all(),
+            ScholarStudent::all()->flatMap(fn($r) => [$r->name, $r->description])->all(),
+            ScholarWork::all()->flatMap(fn($r) => [$r->title, $r->description])->all(),
+            ScholarTeaching::all()->flatMap(fn($r) => [$r->title, $r->content])->all(),
         ));
 
         foreach (self::REMOVED_CLAIMS as $claim) {
@@ -117,7 +117,7 @@ class ScholarSeederTest extends TestCase
             $this->assertDoesNotMatchRegularExpression(
                 '/attributed|widely transmitted/i',
                 (string) $quote->source,
-                'Vague source: '.$quote->quote_english
+                'Vague source: ' . $quote->quote_english
             );
         }
 
@@ -134,7 +134,7 @@ class ScholarSeederTest extends TestCase
 
     public function test_seeder_is_idempotent_refreshes_text_and_keeps_reviewed_status(): void
     {
-        $counts = fn () => [
+        $counts = fn() => [
             Scholar::count(),
             ScholarStudent::count(),
             ScholarWork::count(),
@@ -164,5 +164,12 @@ class ScholarSeederTest extends TestCase
         $this->get(route('scholars.index'))
             ->assertOk()
             ->assertSeeInOrder(['Abu Hanifa', 'Imam Malik', 'al-Shafi', 'Ahmad ibn Hanbal']);
+    }
+
+    public function test_every_seeded_student_has_an_arabic_name(): void
+    {
+        $missing = ScholarStudent::whereNull('arabic_name')->pluck('name')->all();
+
+        $this->assertSame([], $missing, 'Students without an Arabic name: ' . implode(', ', $missing));
     }
 }
