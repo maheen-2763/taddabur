@@ -4,7 +4,7 @@
 
 The Four Imams module explains the lives, students, works and methodology of Abu Hanifa, Malik, al-Shafi'i and Ahmad ibn Hanbal. It is read-only for visitors: no sign-in is needed, there is no editing screen, and all content comes from seeders.
 
-Content status (as of 22 November 2026): the text was rewritten to match what could be checked online, no scholar has reviewed it yet, and every source is marked "Pending review". The pages say so.
+Content status (as of 25 November 2026): all text follows one base source, the Four Imams series by Shaykh Ali Hammuda (Islam21c, 2021), which is set in `config/scholars.php`. Where other sources disagree, the pages say so. No scholar has reviewed the content yet, and every source is marked "Pending review". The pages say so.
 
 ### What a visitor sees
 
@@ -71,8 +71,10 @@ php artisan db:seed --class=ScholarSeeder
 
 Rules for editing content:
 
-- Write only what was found in a source. Word a disputed point as "reported" or "accounts differ".
-- Add every checked statement to `database/seeders/ScholarClaimCheckSeeder.php` with its source. A statement that could not be checked goes there as not verified and stays out of the page text.
+- Follow the base source in `config/scholars.php`, in our own words. Do not copy its sentences or its translations, and name it on the page.
+- Word a disputed point as "reported" or "accounts differ", and add the disagreement to `database/seeders/ScholarClaimCheckSeeder.php` with its source.
+- Every statement on a page needs a "found" row that names a part of the base series. A statement that could not be checked goes there as not verified and stays out of the page text.
+- An imam whose base source names no books keeps an empty Works tab, and the tab says why.
 - A quote needs the Arabic text, an English translation and a source that names the book and page. The seeder test rejects vague sources such as "attributed".
 
 To mark a source as reviewed after a scholar's written confirmation:
@@ -117,11 +119,12 @@ Run everything with `php artisan test`.
 | `tests/Unit/ArabicHelperTest.php`                | Honorific wrapping                                                                        |
 | `tests/Feature/FourImamsDocsTest.php`            | This section still matches the code: paths, routes, commands, tables and labels           |
 
-### Known limits (as of 22 November 2026)
+### Known limits (as of 25 November 2026)
 
 - No scholar has reviewed the content yet.
-- The classical Arabic works (Siyar A'lam al-Nubala, Tartib al-Madarik, the Manaqib works, Tabaqat al-Hanabilah and Al-Jawahir al-Mudiyyah) have not been consulted. The checks used encyclopedias, academic studies and popular biographies, and for Ahmad ibn Hanbal the first part of Patton (1897).
-- Some checks rely on Wikipedia, popular question-and-answer sites or a blog where no better free source was found. Each statement names its source.
+- Every page follows one series written in a devotional style. Its footnotes name classical works (such as Tarikh Baghdad, Siyar A'lam al-Nubala and Tartib al-Madarik) but give no volume or page, and none of those works has been consulted.
+- The series contains slips of its own, for example a CE birth date for Malik that does not match 93 AH. These are listed under "Accounts differ".
+- Comparisons with other sources use encyclopedias, academic studies, Wikipedia, popular question-and-answer sites and one blog; each statement names its source.
 - Arabic spellings of names were not checked.
-- No quotes are shown.
+- No quotes are shown, and the Works tab of Abu Hanifa is empty because the series names no books.
 - Source status can only be changed from the command line; there is no admin screen for it yet.

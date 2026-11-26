@@ -41,7 +41,7 @@ class FourImamsDocsTest extends TestCase
     public function test_every_file_path_in_the_section_exists(): void
     {
         preg_match_all(
-            '/`((?:app|database|resources|public|tests|routes|docs)\/[A-Za-z0-9_\-.\/]+)`/',
+            '/`((?:app|config|database|resources|public|tests|routes|docs)\/[A-Za-z0-9_\-.\/]+)`/',
             $this->section(),
             $matches
         );
@@ -123,5 +123,14 @@ class FourImamsDocsTest extends TestCase
             );
             $this->assertStringContainsString($text, $section, "Docs do not mention: {$text}");
         }
+    }
+
+    public function test_docs_name_the_base_source(): void
+    {
+        $section = $this->section();
+
+        $this->assertStringContainsString(config('scholars.base_source.author'), $section);
+        $this->assertStringContainsString(config('scholars.base_source.publisher'), $section);
+        $this->assertStringContainsString('`config/scholars.php`', $section);
     }
 }

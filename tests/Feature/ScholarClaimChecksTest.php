@@ -105,6 +105,14 @@ class ScholarClaimChecksTest extends TestCase
                     "{$scholar->slug}: missing source for: {$check->claim}"
                 );
             }
+
+            foreach ($scholar->claimChecks->where('result', 'found') as $check) {
+                $this->assertStringContainsString(
+                    'Part ',
+                    $check->source_ref,
+                    "{$scholar->slug}: a found statement must cite the base series: {$check->claim}"
+                );
+            }
         }
     }
 

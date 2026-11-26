@@ -1,9 +1,12 @@
-@php($isShowPage = ($context ?? 'index') === 'show')
+@php
+    $isShowPage = ($context ?? 'index') === 'show';
+    $base = config('scholars.base_source');
+@endphp
 
 <aside class="source-note alert alert-light border small mt-4" role="note" aria-label="About this content">
     <strong>About this content.</strong>
-    Summaries are based on encyclopedias and academic references. Dates follow the Hijri calendar (AH), and some details
-    differ between historical sources.
+    Summaries follow the {{ $base['title'] }} by {{ $base['author'] }} ({{ $base['publisher'] }}, {{ $base['year'] }}).
+    Where other sources disagree, this is shown instead of being hidden. Dates follow the Hijri calendar (AH).
     @if ($isShowPage)
         Where a point could be checked, the Sources tab says so; points we could not check are listed there too, so please
         see the Sources tab before relying on a detail.

@@ -198,4 +198,16 @@ class ScholarPagesTest extends TestCase
             ->assertSee('About this content')
             ->assertSee('see the Sources tab');
     }
+
+    public function test_notes_name_the_base_source(): void
+    {
+        $this->makeScholar('base', 80);
+
+        foreach ([route('scholars.index'), '/scholars/base'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee(config('scholars.base_source.author'))
+                ->assertSee(config('scholars.base_source.publisher'));
+        }
+    }
 }

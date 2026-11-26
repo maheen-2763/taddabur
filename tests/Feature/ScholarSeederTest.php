@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Scholar;
 use App\Models\ScholarClaimCheck;
+use App\Models\ScholarClaimCheck as Check;
 use App\Models\ScholarQuote;
 use App\Models\ScholarSource;
 use App\Models\ScholarStudent;
@@ -24,23 +25,24 @@ class ScholarSeederTest extends TestCase
         'imam-ahmad-ibn-hanbal',
     ];
 
+    /** The base series names no books for these imams, so the Works tab stays empty. */
+    private const IMAMS_WITHOUT_WORKS = ['imam-abu-hanifa'];
+
     /** Claims that could not be verified and must not appear in the page text. */
     private const REMOVED_CLAIMS = [
-        'one million',
-        '28 months',
         '27,647',
         'silk merchant',
         '7,000 times',
         '900 scholars',
         'age of 17',
         'largest hadith collection',
-        'most widely followed',
         'dictated by al-Shafi',
         'Kitab al-Zuhd',
         'Kitab al-Sunnah',
-        'Zufar',
         '(232 AH)',
         'proof of God',
+        '28 months',
+        '34 lashes',
     ];
 
     protected function setUp(): void
@@ -85,19 +87,22 @@ class ScholarSeederTest extends TestCase
             $this->assertNotEmpty($scholar->trials, $scholar->slug);
             $this->assertGreaterThanOrEqual(1, $scholar->teachings->count(), $scholar->slug);
             $this->assertGreaterThanOrEqual(1, $scholar->students->count(), $scholar->slug);
-            $this->assertGreaterThanOrEqual(1, $scholar->works->count(), $scholar->slug);
             $this->assertGreaterThanOrEqual(1, $scholar->sources->count(), $scholar->slug);
             $this->assertGreaterThanOrEqual(1, $scholar->claimChecks->count(), $scholar->slug);
+
+            if (! in_array($scholar->slug, self::IMAMS_WITHOUT_WORKS, true)) {
+                $this->assertGreaterThanOrEqual(1, $scholar->works->count(), $scholar->slug);
+            }
         }
     }
 
     public function test_removed_claims_do_not_reappear_in_page_text(): void
     {
         $text = implode("\n", array_merge(
-            Scholar::all()->flatMap(fn($s) => [$s->biography, $s->early_life, $s->trials])->all(),
-            ScholarStudent::all()->flatMap(fn($r) => [$r->name, $r->description])->all(),
-            ScholarWork::all()->flatMap(fn($r) => [$r->title, $r->description])->all(),
-            ScholarTeaching::all()->flatMap(fn($r) => [$r->title, $r->content])->all(),
+            Scholar::all()->flatMap(fn ($s) => [$s->biography, $s->early_life, $s->trials])->all(),
+            ScholarStudent::all()->flatMap(fn ($r) => [$r->name, $r->description])->all(),
+            ScholarWork::all()->flatMap(fn ($r) => [$r->title, $r->description])->all(),
+            ScholarTeaching::all()->flatMap(fn ($r) => [$r->title, $r->content])->all(),
         ));
 
         foreach (self::REMOVED_CLAIMS as $claim) {
@@ -106,6 +111,19 @@ class ScholarSeederTest extends TestCase
                 "Removed claim is back in the page text: {$claim}"
             );
         }
+    }
+
+    public function test_every_seeded_student_has_an_arabic_name(): void
+    {
+        $missing = ScholarStudent::whereNull('arabic_name')->pluck('name')->all();
+
+        $this->assertSame([], $missing, 'Students without an Arabic name: '.implode(', ', $missing));
+    }
+
+    public function test_al_hakam_is_not_used_as_a_source(): void
+    {
+        $this->assertSame(0, ScholarSource::where('title', 'like', '%Hakam%')->orWhere('author', 'like', '%Hakam%')->count());
+        $this->assertSame(0, Check::where('source_ref', 'like', '%Hakam%')->count());
     }
 
     public function test_any_seeded_quote_has_arabic_english_and_a_real_source(): void
@@ -117,7 +135,7 @@ class ScholarSeederTest extends TestCase
             $this->assertDoesNotMatchRegularExpression(
                 '/attributed|widely transmitted/i',
                 (string) $quote->source,
-                'Vague source: ' . $quote->quote_english
+                'Vague source: '.$quote->quote_english
             );
         }
 
@@ -132,9 +150,16 @@ class ScholarSeederTest extends TestCase
             ->assertSee('Quotes are added only after');
     }
 
+    public function test_works_tab_explains_an_empty_list(): void
+    {
+        $this->get('/scholars/imam-abu-hanifa')
+            ->assertOk()
+            ->assertSee('We list only works named in the base source');
+    }
+
     public function test_seeder_is_idempotent_refreshes_text_and_keeps_reviewed_status(): void
     {
-        $counts = fn() => [
+        $counts = fn () => [
             Scholar::count(),
             ScholarStudent::count(),
             ScholarWork::count(),
@@ -164,12 +189,5 @@ class ScholarSeederTest extends TestCase
         $this->get(route('scholars.index'))
             ->assertOk()
             ->assertSeeInOrder(['Abu Hanifa', 'Imam Malik', 'al-Shafi', 'Ahmad ibn Hanbal']);
-    }
-
-    public function test_every_seeded_student_has_an_arabic_name(): void
-    {
-        $missing = ScholarStudent::whereNull('arabic_name')->pluck('name')->all();
-
-        $this->assertSame([], $missing, 'Students without an Arabic name: ' . implode(', ', $missing));
     }
 }

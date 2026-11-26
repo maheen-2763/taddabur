@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Scholar;
+use Database\Seeders\ScholarSeeder;
+use Database\Seeders\ScholarSourceSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -72,7 +74,6 @@ class ScholarSourcesTest extends TestCase
         $this->get('/scholars/src')->assertOk()->assertSee('see the Sources tab');
     }
 
-
     public function test_show_note_says_not_reviewed_until_a_source_is_reviewed(): void
     {
         $scholar = $this->makeScholar();
@@ -98,5 +99,35 @@ class ScholarSourcesTest extends TestCase
             ->assertOk()
             ->assertSee('Each profile has a Sources tab')
             ->assertDontSee('have been marked as reviewed');
+    }
+
+    public function test_source_seeder_removes_stale_pending_rows_but_keeps_reviewed_ones(): void
+    {
+        $this->seed(ScholarSeeder::class);
+
+        $scholar = Scholar::where('slug', 'imam-malik')->firstOrFail();
+        $scholar->sources()->create(['title' => 'Stale Pending Work']);
+        $scholar->sources()->create(['title' => 'Stale Reviewed Work', 'status' => 'reviewed']);
+
+        $this->seed(ScholarSourceSeeder::class);
+
+        $this->assertFalse($scholar->sources()->where('title', 'Stale Pending Work')->exists());
+        $this->assertTrue($scholar->sources()->where('title', 'Stale Reviewed Work')->exists());
+    }
+
+    public function test_every_imam_lists_the_base_series_parts_with_links(): void
+    {
+        $this->seed(ScholarSeeder::class);
+
+        foreach (Scholar::with('sources')->get() as $scholar) {
+            $parts = $scholar->sources->filter(fn ($source) => str_starts_with($source->title, 'Four Imams, Part '));
+
+            $this->assertGreaterThanOrEqual(3, $parts->count(), $scholar->slug);
+
+            foreach ($parts as $part) {
+                $this->assertStringContainsString(config('scholars.base_source.author'), $part->author);
+                $this->assertStringContainsString('https://www.islam21c.com/islamic-thought/', (string) $part->details);
+            }
+        }
     }
 }

@@ -11,5 +11,5 @@
         </div>
     </div>
 @empty
-    <p class="alert alert-info">No works recorded yet.</p>
+    <p class="alert alert-info">No works are listed yet. We list only works named in the base source.</p>
 @endforelse
