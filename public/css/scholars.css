@@ -400,15 +400,22 @@
     .scholars-sidebar {
         display: none;
         position: fixed;
-        top: 0;
+        top: var(--scholars-offset, 64px);
         left: 0;
         width: 280px;
-        height: 100vh;
+        height: calc(100vh - var(--scholars-offset, 64px));
+        height: calc(100dvh - var(--scholars-offset, 64px));
         z-index: 1050;
     }
 
     .scholars-sidebar.open {
         display: block;
+    }
+
+    .scholars-sidebar-inner {
+        position: static;
+        height: 100%;
+        max-height: none;
     }
 
     .scholars-main {
@@ -419,10 +426,12 @@
         padding: 0.6rem 1rem;
     }
 }
+
 .sidebar-overlay {
     display: none;
     position: fixed;
     inset: 0;
+    top: var(--scholars-offset, 64px);
     background: rgba(0, 0, 0, 0.5);
     z-index: 1049;
 }

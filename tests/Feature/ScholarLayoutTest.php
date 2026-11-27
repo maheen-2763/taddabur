@@ -93,4 +93,14 @@ class ScholarLayoutTest extends TestCase
             $this->assertStringNotContainsString('closeSidebar', $html);
         }
     }
+
+    public function test_mobile_sidebar_starts_below_the_navbar(): void
+    {
+        $css = file_get_contents(public_path('css/scholars.css'));
+        $js = file_get_contents(public_path('js/scholars.js'));
+
+        $this->assertStringContainsString('--scholars-offset', $js);
+        $this->assertMatchesRegularExpression('/\.scholars-sidebar\s*\{[^}]*top:\s*var\(--scholars-offset/s', $css);
+        $this->assertMatchesRegularExpression('/\.sidebar-overlay\s*\{[^}]*top:\s*var\(--scholars-offset/s', $css);
+    }
 }

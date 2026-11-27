@@ -107,8 +107,8 @@ class ScholarClaimChecksTest extends TestCase
             }
 
             foreach ($scholar->claimChecks->where('result', 'found') as $check) {
-                $this->assertStringContainsString(
-                    'Part ',
+                $this->assertMatchesRegularExpression(
+                    '/\bParts? \d/',
                     $check->source_ref,
                     "{$scholar->slug}: a found statement must cite the base series: {$check->claim}"
                 );

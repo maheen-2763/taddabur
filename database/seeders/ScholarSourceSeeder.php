@@ -98,6 +98,7 @@ class ScholarSourceSeeder extends Seeder
                 ['Malik ibn Anas', 'Wikipedia contributors', $c],
                 ['Imam Malik profile', 'Arab News', $c],
                 ['The Persecution of Imam Malik', 'rahsiasufi.blogspot.com (a blog)', $c],
+                ['The Four Imams (sample pages)', 'Ali Hammuda, adapted by Zimarina Sarwar (The Islamic Foundation, 2024)', $c],
             ]),
             'imam-al-shafii' => array_merge($this->seriesRows([3, 5, 6, 7]), [
                 ['Tarikh Dimashq', 'Ibn Asakir', $f],
@@ -126,6 +127,7 @@ class ScholarSourceSeeder extends Seeder
                 ['Two Abbasid Trials: Ahmad ibn Hanbal and Hunayn b. Ishaq', 'Michael Cooperson', $c],
                 ['Ahmad ibn Hanbal (Wikipedia)', 'Wikipedia contributors', $c],
                 ['Musnad Ahmad', 'Sunnah.com', $c],
+                ['Ahmad ibn Hanbal, imam des Ahl As-Sunnah', 'Islamonline (French page)', $c],
             ]),
         ];
     }
